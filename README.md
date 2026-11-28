@@ -17,7 +17,7 @@ Laravel Money provides a small immutable `Money` value object with currency-awar
 - ISO 4217-style currency code validation
 - Currency-specific precision support
 - Decimal and cents-based factory methods
-- Arithmetic operations powered by [`moneyphp/money`](https://github.com/moneyphp/money)
+- Arithmetic operations usually powered by [`moneyphp/money`](https://github.com/moneyphp/money)
 - Lossless allocation of amounts by ratios or into equal parts
 - Human-readable formatting using PHP `intl`
 - Eloquent casts for decimal and cents database columns
@@ -188,7 +188,7 @@ $ten->multiply(2)->getDecimal(); // "20.00"
 $ten->divide(2)->getDecimal(); // "5.00"
 ```
 
-Arithmetic operations are currency-aware and delegated to `moneyphp/money`.
+Arithmetic operations are currency-aware and usually delegated to `moneyphp/money`.
 
 ### Allocation
 
