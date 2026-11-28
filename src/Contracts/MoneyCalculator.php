@@ -38,6 +38,14 @@ interface MoneyCalculator
      */
     public function allocate(int ...$ratios): array;
 
+    /**
+     * Splits the amount into n equal parts without losing any minor units.
+     *
+     * @param positive-int $n
+     * @return non-empty-list<Money>
+     */
+    public function allocateTo(int $n): array;
+
     public function isNegative(): bool;
 
     public function isPositive(): bool;

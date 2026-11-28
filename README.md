@@ -18,7 +18,7 @@ Laravel Money provides a small immutable `Money` value object with currency-awar
 - Currency-specific precision support
 - Decimal and cents-based factory methods
 - Arithmetic operations powered by [`moneyphp/money`](https://github.com/moneyphp/money)
-- Lossless allocation of amounts by ratios
+- Lossless allocation of amounts by ratios or into equal parts
 - Human-readable formatting using PHP `intl`
 - Eloquent casts for decimal and cents database columns
 - Support for fixed currency and currency-column casts
@@ -193,7 +193,7 @@ Arithmetic operations are currency-aware and delegated to `moneyphp/money`.
 ### Allocation
 
 `divide()` rounds the result on its own, so splitting an amount into parts this way can lose minor units
-(e.g. `0.05 USD` divided by 3 gives three times `0.01`). Use `allocate()` instead –
+(e.g. `0.05 USD` divided by 3 gives three times `0.01`). Use `allocate()` or `allocateTo()` instead –
 the parts always add up exactly to the original amount and keep its currency.
 
 ```php
@@ -201,6 +201,9 @@ the parts always add up exactly to the original amount and keep its currency.
 [$first, $second] = Money::USD('0.10')->allocate(1, 2); // "0.03", "0.07"
 $parts = Money::USD('100')->allocate(...$ratios);
 Money::USD('-0.05')->allocate(1, 1, 1); // ["-0.02", "-0.02", "-0.01"], see the note below
+
+// split into n equal parts
+Money::USD('0.05')->allocateTo(3); // ["0.02", "0.02", "0.01"]
 ```
 
 Leftover minor units are given to the parts with the largest fraction cut off by rounding down, on equal fractions
@@ -210,7 +213,7 @@ as `-0.01, -0.02, -0.02`.
 A zero ratio gives a zero part, but at least one ratio must be positive. Decimal ratios can be
 converted to integers by scaling, e.g. `0.25, 0.75` to `25, 75`. To keep the keys of an array of ratios,
 combine the keys with the result: `array_combine(array_keys($ratios), $money->allocate(...$ratios))`.
-A negative ratio throws `MoneyAllocationException`, which extends
+A negative ratio or `allocateTo()` with `n < 1` throw `MoneyAllocationException`, which extends
 `\InvalidArgumentException`. Calling `allocate()` without any ratio (e.g. with ratios from an empty data set)
 throws its subclass `NoRatiosException` and calling it with all ratios zero throws `ZeroRatiosSumException`,
 so both can be caught separately, e.g. to split the amount equally instead:
@@ -221,7 +224,7 @@ try {
 } catch (NoRatiosException) {
     $parts = [];
 } catch (ZeroRatiosSumException) {
-    $parts = $money->allocate(...array_fill(0, count($ratios), 1));
+    $parts = $money->allocateTo(count($ratios));
 }
 ```
 

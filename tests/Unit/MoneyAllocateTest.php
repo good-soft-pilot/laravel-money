@@ -42,20 +42,28 @@ it('allocates amounts beyond the int range', function () {
         ->toBe(['666666666666666666.67', '333333333333333333.34']);
 });
 
+it('allocates money into equal parts', function () {
+    expect(allocatedDecimals(Money::USD('0.05')->allocateTo(3)))->toBe(['0.02', '0.02', '0.01'])
+        ->and(allocatedDecimals(Money::USD('10')->allocateTo(4)))->toBe(['2.50', '2.50', '2.50', '2.50'])
+        ->and(allocatedDecimals(Money::USD('0.05')->allocateTo(1)))->toBe(['0.05'])
+        ->and(allocatedDecimals(Money::JPY('100')->allocateTo(3)))->toBe(['34', '33', '33']);
+});
+
 it('allocates negative amounts symmetrically to positive ones', function () {
-    expect(allocatedDecimals(Money::USD('-0.05')->allocate(1, 1, 1)))->toBe(['-0.02', '-0.02', '-0.01'])
+    expect(allocatedDecimals(Money::USD('-0.05')->allocateTo(3)))->toBe(['-0.02', '-0.02', '-0.01'])
         ->and(allocatedDecimals(Money::USD('-0.10')->allocate(1, 2)))->toBe(['-0.03', '-0.07']);
 });
 
 it('allocates zero amount into zero parts', function () {
-    expect(allocatedDecimals(Money::USD('0')->allocate(1, 1, 1)))->toBe(['0.00', '0.00', '0.00'])
+    expect(allocatedDecimals(Money::USD('0')->allocateTo(3)))->toBe(['0.00', '0.00', '0.00'])
         ->and(allocatedDecimals(Money::USD('0')->allocate(1, 2)))->toBe(['0.00', '0.00']);
 });
 
 it('allocates parts that add up exactly to the original amount', function (string $amount, array $ratios) {
     $money = Money::USD($amount);
 
-    expect(allocatedSum($money, $money->allocate(...$ratios)))->toBe($money->getDecimal());
+    expect(allocatedSum($money, $money->allocate(...$ratios)))->toBe($money->getDecimal())
+        ->and(allocatedSum($money, $money->allocateTo(count($ratios))))->toBe($money->getDecimal());
 })->with([
     ['0.05', [1, 1, 1]],
     ['0.01', [1, 1, 1, 1]],
@@ -68,7 +76,7 @@ it('allocates parts that add up exactly to the original amount', function (strin
 ]);
 
 it('keeps the currency of the original amount', function () {
-    $parts = Money::EUR('10')->allocate(1, 2);
+    $parts = [...Money::EUR('10')->allocate(1, 2), ...Money::EUR('10')->allocateTo(3)];
 
     expect($parts)->each->toBeInstanceOf(Money::class)
         ->and(array_map(fn (MoneyContract $part): string => $part->getCurrency()->getCode(), $parts))
@@ -129,6 +137,11 @@ it('throws exception when called without ratios', function () {
 it('throws no ratios exception catchable as allocation exception', function () {
     expect(fn () => Money::USD('10')->allocate())->toThrow(MoneyAllocationException::class);
 });
+
+it('throws exception for invalid number of parts', function (int $n) {
+    expect(fn () => Money::USD('10')->allocateTo($n))
+        ->toThrow(MoneyAllocationException::class, "Number of parts must be greater than zero, {$n} given.");
+})->with([0, -1]);
 
 it('throws allocation exceptions catchable as invalid argument', function () {
     expect(fn () => Money::USD('10')->allocate())->toThrow(\InvalidArgumentException::class);

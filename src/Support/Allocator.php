@@ -93,6 +93,22 @@ final class Allocator
     }
 
     /**
+     * Splits the amount into n equal parts, leftover cents go to the first parts.
+     *
+     * @param numeric-string $cents
+     * @return non-empty-list<numeric-string> parts in cents
+     *
+     * @throws MoneyAllocationException
+     */
+    public static function allocateTo(string $cents, int $n): array
+    {
+        if ($n < 1) {
+            throw MoneyAllocationException::invalidNumberOfParts($n);
+        }
+        return self::allocate($cents, ...array_fill(0, $n, 1));
+    }
+
+    /**
      * @param numeric-string ...$numbers
      * @return numeric-string
      */

@@ -13,4 +13,9 @@ class MoneyAllocationException extends \InvalidArgumentException implements Mone
     {
         return new self(sprintf('Ratios must be zero or positive, %d given.', $ratio));
     }
+
+    public static function invalidNumberOfParts(int $n): self
+    {
+        return new self(sprintf('Number of parts must be greater than zero, %d given.', $n));
+    }
 }
