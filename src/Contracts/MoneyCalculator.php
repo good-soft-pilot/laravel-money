@@ -6,6 +6,8 @@ namespace JosefTraxler\LaravelMoney\Contracts;
 
 use JosefTraxler\LaravelMoney\Enums\RoundMode;
 use JosefTraxler\LaravelMoney\Enums\RoundUnit;
+use JosefTraxler\LaravelMoney\Exceptions\NoRatiosException;
+use JosefTraxler\LaravelMoney\Exceptions\ZeroRatiosSumException;
 
 interface MoneyCalculator
 {
@@ -22,6 +24,19 @@ interface MoneyCalculator
      * @param int|numeric-string $divisor
      */
     public function divide(int|string $divisor): Money;
+
+    /**
+     * Splits the amount by the given ratios without losing any minor units. A single ratio
+     * gets the whole amount; a zero ratio gives a zero part, but at least one ratio must be
+     * positive.
+     *
+     * @param int<0, max> ...$ratios
+     * @return non-empty-list<Money> parts in the order of the ratios
+     *
+     * @throws NoRatiosException when no ratios are given
+     * @throws ZeroRatiosSumException when all ratios are zero
+     */
+    public function allocate(int ...$ratios): array;
 
     public function isNegative(): bool;
 
